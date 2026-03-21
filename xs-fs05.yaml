@@ -1,6 +1,24 @@
-esphome:
+substitutions:
   name: xs-fs05-weather
-  friendly_name: Meteostation
+  friendly_name: "XS-FS05"
+  device_description: "Метеостанция XS-FS05 RS485"
+  tx_pin: D1 # DI
+  rx_pin: D2 # RO
+  flow_control_pin: D4 # Объединённые DE и RE
+  update_interval: 1s
+
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  comment: ${device_description}
+  min_version: 2025.2.0
+  project:
+    name: "DmitryKadyshev.esphome-meteostation-xs-fs05-rs485"
+    version: 1.0.0
+  platformio_options:
+    build_flags: 
+      - "-Wno-unused-variable"
 
 esp8266:
   board: d1_mini  
@@ -26,8 +44,8 @@ wifi:
 
   # Enable fallback hotspot (captive portal) in case wifi connection fails
   ap:
-    ssid: "XS-FS05 Fallback"
-    password: "fallback123"
+    ssid: "xs-fs05-fallback"
+    password: !secret wifi_fallback_password
 
 captive_portal:
 
@@ -42,8 +60,8 @@ logger:
 # UART настройки — только базовые параметры
 uart:
   id: uart_485
-  tx_pin: D1   # D1
-  rx_pin: D2   # D2
+  tx_pin: ${tx_pin}   # D1
+  rx_pin: ${rx_pin}   # D2
   baud_rate: 9600
   data_bits: 8
   parity: NONE
@@ -53,14 +71,14 @@ uart:
 modbus:
   id: modbus1
   uart_id: uart_485
-  flow_control_pin: D4   # D4 — объединённые DE и RE
+  flow_control_pin: ${flow_control_pin}   # D4 — объединённые DE и RE
 
 # Modbus контроллер для конкретного устройства
 modbus_controller:
   - id: xs_fs05
     modbus_id: modbus1
     address: 0x01          # адрес датчика (по документации)
-    update_interval: 60s   # опрос каждые 60 секунд
+    update_interval: ${update_interval}   # опрос каждые 60 секунд
 
 # Сенсоры
 sensor:
