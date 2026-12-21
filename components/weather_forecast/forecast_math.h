@@ -16,6 +16,8 @@ struct History {
   Sample data[288]{};
   unsigned next=0, count=0;
   void add(uint32_t now,float p) {
+    if(!valid(p,850,1100)) return;
+    if(count && now-data[(next+287)%288].time>1800000u) { next=0; count=0; }
     data[next]={now,p}; next=(next+1)%288; if(count<288) ++count;
   }
   float trend(uint32_t now) const {
@@ -60,6 +62,26 @@ inline char zambretti(float p,float delta,float wind=NAN,int month=0,bool southe
   else { z=0.2314f*(1030.81f-p); table="ABBBEKNNPPSWWXXXZ"; max=16; }
   int i=int(std::round(z)); if(i<0)i=0; if(i>max)i=max;
   return table[i];
+}
+// Qualitative local indicators, not calibrated probabilities.
+inline const char *fog_risk(float t,float rh,float wind){
+  float dp=dew(t,rh);
+  if(!std::isfinite(dp)||!valid(wind,0,100))return "Unknown";
+  if(t-dp<=1 && wind<=2)return "High";
+  if(t-dp<=3 && wind<=4)return "Medium";
+  return "Low";
+}
+inline const char *frost_risk(float t,float dp){
+  if(!valid(t,-60,60)||!valid(dp,-100,60))return "Unknown";
+  if(t<=0)return "High";
+  if(t<=3 && dp<=1)return "Medium";
+  return "Low";
+}
+inline const char *rain_risk(float p,float delta,float rh){
+  if(!valid(p,850,1100)||!std::isfinite(delta)||!valid(rh,0.1f,100))return "Unknown";
+  if(delta<=-3 && rh>=85)return "High";
+  if(delta<=-1.5f || (p<1005 && rh>=80))return "Medium";
+  return "Low";
 }
 inline const char *outlook(char code){
   if(code=='?')return "Unknown";
