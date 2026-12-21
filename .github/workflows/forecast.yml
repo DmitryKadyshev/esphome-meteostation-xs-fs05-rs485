@@ -17,5 +17,6 @@ jobs:
           esphome config xs-fs05.yaml
           esphome compile xs-fs05.yaml
           sed -i 's/^# packages:/packages:/;s/^#   forecast:/  forecast:/' xs-fs05.yaml
+          sed -i '/^  forecast: !include/a\  region: !include profiles/default.yaml' xs-fs05.yaml
           esphome config xs-fs05.yaml
           esphome compile xs-fs05.yaml

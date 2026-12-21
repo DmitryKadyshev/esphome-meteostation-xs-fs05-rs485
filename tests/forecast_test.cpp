@@ -24,6 +24,19 @@ int main(){
   assert(zambretti(950,-3)=='Z');
   assert(zambretti(NAN,0)=='?');
   assert(zambretti(1010,0,0,0,false)==zambretti(1010,0,180,0,true));
+  RegionalProfile region;
+  assert(zambretti(1006,-3,45,7,false,region)==zambretti(1006,-3,45,7,false));
+  region.pressure_min=980; region.pressure_max=1040;
+  region.wind_weight=0; region.season_weight=0;
+  assert(zambretti(1010,0,180,7,false,region)==zambretti(1000,0));
+  region.rain_pressure=1015; region.rain_humidity=70;
+  assert(std::string(rain_risk(1010,0,75,region))=="Medium");
+  assert(std::string(rain_risk(1010,0,75))=="Low");
+  History hourly;
+  for(unsigned i=0;i<4;++i)hourly.add(i*3600000u,1000+i,NAN,NAN,3600000u);
+  assert(std::abs(hourly.trend(10800000u,0,10800000u,3600000u)-3)<0.01);
+  hourly.add(5*3600000u,1005,NAN,NAN,3600000u);
+  assert(std::isnan(hourly.trend(5*3600000u,0,10800000u,3600000u)));
   WindMean w;
   for(int i=0;i<30;++i){w.add(359,2);w.add(1,2);}
   assert(w.direction()<2 || w.direction()>358);
