@@ -1,14 +1,19 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome.components import sensor, text_sensor
+from esphome.components import sensor, text_sensor, time
 from esphome.const import CONF_ID
 
 DEPENDENCIES = ["sensor"]
-AUTO_LOAD = ["text_sensor"]
+AUTO_LOAD = ["text_sensor", "time"]
 ns = cg.esphome_ns.namespace("weather_forecast")
 Forecast = ns.class_("Forecast", cg.PollingComponent)
 CONFIG_SCHEMA = cv.Schema({
     cv.GenerateID(): cv.declare_id(Forecast),
+    cv.Required("wind_speed"): cv.use_id(sensor.Sensor),
+    cv.Required("wind_direction"): cv.use_id(sensor.Sensor),
+    cv.Optional("clock"): cv.use_id(time.RealTimeClock),
+    cv.Optional("southern_hemisphere", default=False): cv.boolean,
+    cv.Required("code"): text_sensor.text_sensor_schema(),
     cv.Required("pressure"): cv.use_id(sensor.Sensor),
     cv.Required("temperature"): cv.use_id(sensor.Sensor),
     cv.Required("humidity"): cv.use_id(sensor.Sensor),
@@ -25,11 +30,13 @@ CONFIG_SCHEMA = cv.Schema({
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
-    for key in ("pressure", "temperature", "humidity"):
+    for key in ("pressure", "temperature", "humidity", "wind_speed", "wind_direction"):
         cg.add(getattr(var, "set_" + key)(await cg.get_variable(config[key])))
-    for key in ("altitude", "pressure_offset", "pressure_is_sea_level"):
+    for key in ("altitude", "pressure_offset", "pressure_is_sea_level", "southern_hemisphere"):
         cg.add(getattr(var, "set_" + key)(config[key]))
     for key in ("trend", "sea_level_pressure", "dew_point"):
         cg.add(getattr(var, "set_" + key)(await sensor.new_sensor(config[key])))
-    for key in ("outlook", "status"):
+    if "clock" in config:
+        cg.add(var.set_clock(await cg.get_variable(config["clock"])))
+    for key in ("outlook", "status", "code"):
         cg.add(getattr(var, "set_" + key)(await text_sensor.new_text_sensor(config[key])))
