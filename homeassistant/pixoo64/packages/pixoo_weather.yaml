@@ -1,0 +1,58 @@
+# Home Assistant package. Replace entity IDs in the script with yours.
+shell_command:
+  pixoo_weather_render: >-
+    python3 /config/scripts/pixoo_weather.py
+    --temp={{ temp | float('nan') }}
+    --humidity={{ humidity | float('nan') }}
+    --pressure={{ pressure | float('nan') }}
+    --wind={{ wind | float('nan') }}
+    --bearing={{ bearing | float('nan') }}
+    --trend={{ trend | float('nan') }}
+    --code={{ code if code in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' and code | length == 1 else 'unknown' }}
+    --status={{ status if status in ['Collecting','Ready','Degraded','Unavailable'] else 'Unavailable' }}
+    --output=/config/www/pixoo/weather.png
+
+script:
+  pixoo_weather_update:
+    alias: "Pixoo 64 — метеостанция"
+    mode: single
+    sequence:
+      - action: shell_command.pixoo_weather_render
+        data:
+          temp: "{{ states('sensor.xs_fs05_temperature') }}"
+          humidity: "{{ states('sensor.xs_fs05_humidity') }}"
+          pressure: "{{ states('sensor.xs_fs05_sea_level_pressure') }}"
+          wind: "{{ states('sensor.xs_fs05_wind_speed') }}"
+          bearing: "{{ states('sensor.xs_fs05_wind_direction') }}"
+          trend: "{{ states('sensor.xs_fs05_pressure_change_3h') }}"
+          code: "{{ states('sensor.xs_fs05_zambretti_code') }}"
+          status: "{{ states('sensor.xs_fs05_forecast_status') }}"
+        response_variable: rendered
+      - condition: template
+        value_template: "{{ rendered.returncode == 0 }}"
+      # For gickowtf/pixoo-homeassistant (divoom_pixoo).
+      # Replace this target with the Pixoo Current Page sensor, not its light.
+      - action: divoom_pixoo.show_message
+        target:
+          entity_id: sensor.divoom_pixoo_64_current_page
+        data:
+          duration: 310
+          page_data:
+            page_type: components
+            components:
+              - type: image
+                image_path: /config/www/pixoo/weather.png
+                position: [0, 0]
+                resample_mode: nearest
+
+automation:
+  - id: xs_fs05_pixoo_weather_refresh
+    alias: "Pixoo 64 — обновление метеостанции"
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/5"
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: script.pixoo_weather_update
