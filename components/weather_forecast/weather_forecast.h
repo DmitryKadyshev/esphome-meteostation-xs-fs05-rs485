@@ -42,6 +42,8 @@ class Forecast : public PollingComponent {
     ws_->add_on_state_callback([this](float v){ wt_=millis(); wv_=valid(v,0,100); });
     wd_->add_on_state_callback([this](float v){ dt_=millis(); dv_=valid(v,0,360); });
     status_->publish_state("Collecting");
+    out_->publish_state("Unknown");
+    code_->publish_state("?");
     set_interval("sample",1000,[this](){
       if(pv_ && millis()-pt_<=30000){ sum_+=p_->state; ++n_; }
       else { pv_=false; invalidate(); }
@@ -51,6 +53,13 @@ class Forecast : public PollingComponent {
       if(hv_ && millis()-ht_<=30000){hsum_+=h_->state;++hn_;}
       if(millis()-tt_>30000) tv_=false;
       if(millis()-ht_>30000) hv_=false;
+      if(!tv_ || !hv_){
+        if(std::isfinite(dew_->state)) dew_->publish_state(NAN);
+        if(fog_ && fog_->state!="Unknown") fog_->publish_state("Unknown");
+        if(frost_ && frost_->state!="Unknown") frost_->publish_state("Unknown");
+        if(rain_ && rain_->state!="Unknown") rain_->publish_state("Unknown");
+        if(status_->state=="Ready") status_->publish_state("Degraded");
+      }
     });
   }
   void update() override {
@@ -70,7 +79,8 @@ class Forecast : public PollingComponent {
     if(temp_trend_)temp_trend_->publish_state(history_.trend(now,1));
     if(hum_trend_)hum_trend_->publish_state(history_.trend(now,2));
     if(p1_)p1_->publish_state(history_.trend(now,0,3600000u));
-    if(p12_)p12_->publish_state(history_.trend(now,0,43200000u)); sea_->publish_state(p);
+    if(p12_)p12_->publish_state(history_.trend(now,0,43200000u));
+    sea_->publish_state(p);
     float d=history_.trend(now); trend_->publish_state(d);
     float t=tv_ && now-tt_<=30000 ? t_->state:NAN;
     float rh=hv_ && now-ht_<=30000 ? h_->state:NAN;
@@ -79,12 +89,12 @@ class Forecast : public PollingComponent {
     dew_->publish_state(dp);
     if(fog_) fog_->publish_state(fog_risk(t,rh,ws));
     if(frost_) frost_->publish_state(frost_risk(t,dp));
-    if(rain_) rain_->publish_state(rain_risk(p,d,rh));
+    if(rain_) rain_->publish_state(rain_risk(p,d,hm));
     char c=zambretti(p,d,direction,month,southern_);
     if(observation_){
       char buf[160];
       std::snprintf(buf,sizeof(buf),"%lu,%.4f,%.4f,%.4f,%.4f,%d,%c,%s",
-        static_cast<unsigned long>(now/1000),p,tm,hm,direction,month,c,rain_risk(p,d,rh));
+        static_cast<unsigned long>(now/1000),p,tm,hm,direction,month,c,rain_risk(p,d,hm));
       observation_->publish_state(buf);
     }
     code_->publish_state(std::string(1,c));
