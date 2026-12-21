@@ -16,4 +16,20 @@ int main(){
   assert(std::abs(wrap.trend(start+10800000u)+3)<0.01);
   History sparse; sparse.add(0,1000); sparse.add(10800000,1003);
   assert(std::isnan(sparse.trend(10800000)));
+  assert(zambretti(1035,0)=='A');
+  assert(zambretti(1006,-3)=='R');
+  assert(zambretti(1006,-3,45,7)=='R');
+  assert(zambretti(1030,3)=='A');
+  assert(zambretti(950,-3)=='Z');
+  assert(zambretti(NAN,0)=='?');
+  assert(zambretti(1010,0,0,0,false)==zambretti(1010,0,180,0,true));
+  WindMean w;
+  for(int i=0;i<30;++i){w.add(359,2);w.add(1,2);}
+  assert(w.direction()<2 || w.direction()>358);
+  WindMean calm; for(int i=0;i<60;++i)calm.add(180,0);
+  assert(std::isnan(calm.direction()));
+  History full;
+  for(unsigned i=0;i<600;++i)full.add(i*300000u,1000+i/12.0f);
+  assert(full.count==288);
+  assert(std::abs(full.trend(599*300000u)-3)<0.01);
 }
