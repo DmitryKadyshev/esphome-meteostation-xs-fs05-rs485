@@ -57,7 +57,7 @@ inline char zambretti(float p,float delta,float wind=NAN,int month=0,bool southe
   const char *table; float z; int max;
   if(delta>=1.5f){ if(warm)p+=3.2f; z=0.1740f*(1031.40f-p); table="ABBCFGIJLMMQTY"; max=13; }
   else if(delta<=-1.5f){ if(warm)p-=3.2f; z=0.1553f*(1029.95f-p); table="BDHORUVXXZ"; max=9; }
-  else { z=0.2314f*(1030.81f-p); table="ABBBEKNNPPSWWXXXXZ"; max=17; }
+  else { z=0.2314f*(1030.81f-p); table="ABBBEKNNPPSWWXXXZ"; max=16; }
   int i=int(std::round(z)); if(i<0)i=0; if(i>max)i=max;
   return table[i];
 }
