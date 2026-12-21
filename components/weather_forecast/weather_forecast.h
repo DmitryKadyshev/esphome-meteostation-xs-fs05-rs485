@@ -9,6 +9,10 @@
 namespace esphome { namespace weather_forecast {
 class Forecast : public PollingComponent {
  public:
+  void set_temperature_trend(sensor::Sensor *s){temp_trend_=s;}
+  void set_humidity_trend(sensor::Sensor *s){hum_trend_=s;}
+  void set_pressure_trend_1h(sensor::Sensor *s){p1_=s;}
+  void set_pressure_trend_12h(sensor::Sensor *s){p12_=s;}
   void set_fog_risk(text_sensor::TextSensor *s){fog_=s;}
   void set_frost_risk(text_sensor::TextSensor *s){frost_=s;}
   void set_rain_risk(text_sensor::TextSensor *s){rain_=s;}
@@ -41,6 +45,8 @@ class Forecast : public PollingComponent {
       else { pv_=false; invalidate(); }
       if(wv_ && dv_ && millis()-wt_<=30000 && millis()-dt_<=30000) wind_.add(wd_->state,ws_->state);
       else { if(millis()-wt_>30000)wv_=false; if(millis()-dt_>30000)dv_=false; }
+      if(tv_ && millis()-tt_<=30000){tsum_+=t_->state;++tn_;}
+      if(hv_ && millis()-ht_<=30000){hsum_+=h_->state;++hn_;}
       if(millis()-tt_>30000) tv_=false;
       if(millis()-ht_>30000) hv_=false;
     });
@@ -49,6 +55,8 @@ class Forecast : public PollingComponent {
     uint32_t now=millis();
     float mean=n_ ? sum_/n_ : NAN;
     unsigned n=n_; sum_=0; n_=0;
+    float tm=tn_>=240?tsum_/tn_:NAN, hm=hn_>=240?hsum_/hn_:NAN;
+    tsum_=hsum_=0; tn_=hn_=0;
     if(coverage_) coverage_->publish_state(std::min(100.0f,n/3.0f));
     float direction=wind_.direction(); wind_=WindMean{};
     int month=0;
@@ -56,7 +64,11 @@ class Forecast : public PollingComponent {
     if(!pv_ || now-pt_>30000 || n<240){ invalidate(); return; }
     float p=mean+offset_; if(!corrected_) p=sea_pressure(p,alt_);
     if(!valid(p,850,1100)){ invalidate(); return; }
-    history_.add(now,p); sea_->publish_state(p);
+    history_.add(now,p,tm,hm);
+    if(temp_trend_)temp_trend_->publish_state(history_.trend(now,1));
+    if(hum_trend_)hum_trend_->publish_state(history_.trend(now,2));
+    if(p1_)p1_->publish_state(history_.trend(now,0,3600000u));
+    if(p12_)p12_->publish_state(history_.trend(now,0,43200000u)); sea_->publish_state(p);
     float d=history_.trend(now); trend_->publish_state(d);
     float t=tv_ && now-tt_<=30000 ? t_->state:NAN;
     float rh=hv_ && now-ht_<=30000 ? h_->state:NAN;
@@ -76,6 +88,10 @@ class Forecast : public PollingComponent {
     if(status_->state=="Unavailable") return;
     status_->publish_state("Unavailable"); out_->publish_state("Unknown");
     code_->publish_state("?");
+    if(temp_trend_)temp_trend_->publish_state(NAN);
+    if(hum_trend_)hum_trend_->publish_state(NAN);
+    if(p1_)p1_->publish_state(NAN);
+    if(p12_)p12_->publish_state(NAN);
     if(fog_) fog_->publish_state("Unknown");
     if(frost_) frost_->publish_state("Unknown");
     if(rain_) rain_->publish_state("Unknown");
@@ -91,6 +107,9 @@ class Forecast : public PollingComponent {
   bool wv_=false,dv_=false,southern_=false;
   text_sensor::TextSensor *fog_{},*frost_{},*rain_{};
   sensor::Sensor *coverage_{};
+  sensor::Sensor *temp_trend_{},*hum_trend_{},*p1_{},*p12_{};
+  float tsum_=0,hsum_=0;
+  unsigned tn_=0,hn_=0;
   History history_;
   uint32_t pt_=0,tt_=0,ht_=0;
   bool pv_=false,tv_=false,hv_=false,corrected_=false;
