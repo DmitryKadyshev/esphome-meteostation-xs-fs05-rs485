@@ -41,4 +41,11 @@ int main(){
   full.add(600*300000u+3600000u,1010);
   assert(full.count==1);
   assert(std::isnan(full.trend(600*300000u+3600000u)));
+  History multi;
+  for(unsigned i=0;i<=144;++i)multi.add(i*300000u,1000+i/12.0f,10+i/12.0f,80-i/12.0f);
+  assert(std::abs(multi.trend(43200000u,1)-3)<0.01);
+  assert(std::abs(multi.trend(43200000u,2)+3)<0.01);
+  assert(std::abs(multi.trend(43200000u,0,3600000u)-1)<0.01);
+  assert(std::abs(multi.trend(43200000u,0,43200000u)-12)<0.01);
+  assert(std::isnan(h.trend(10800000u,1)));
 }
