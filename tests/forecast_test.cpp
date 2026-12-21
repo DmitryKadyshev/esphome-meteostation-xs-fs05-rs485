@@ -1,5 +1,6 @@
 #include "../components/weather_forecast/forecast_math.h"
 #include <cassert>
+#include <string>
 using namespace esphome::weather_forecast;
 int main(){
   assert(std::abs(sea_pressure(1000,0)-1000)<0.01);
@@ -32,4 +33,12 @@ int main(){
   for(unsigned i=0;i<600;++i)full.add(i*300000u,1000+i/12.0f);
   assert(full.count==288);
   assert(std::abs(full.trend(599*300000u)-3)<0.01);
+  assert(std::string(fog_risk(10,100,1))=="High");
+  assert(std::string(fog_risk(10,100,NAN))=="Unknown");
+  assert(std::string(frost_risk(-1,-2))=="High");
+  assert(std::string(rain_risk(1000,-4,90))=="High");
+  assert(std::string(rain_risk(1000,NAN,90))=="Unknown");
+  full.add(600*300000u+3600000u,1010);
+  assert(full.count==1);
+  assert(std::isnan(full.trend(600*300000u+3600000u)));
 }
