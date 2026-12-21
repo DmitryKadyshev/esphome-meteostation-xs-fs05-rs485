@@ -12,27 +12,29 @@ inline float dew(float t, float rh) {
   return 243.12f*g/(17.62f-g);
 }
 struct History {
-  struct Sample { uint32_t time; float p; };
+  struct Sample { uint32_t time; float p,t,rh; };
   Sample data[288]{};
   unsigned next=0, count=0;
-  void add(uint32_t now,float p) {
+  void add(uint32_t now,float p,float t=NAN,float rh=NAN) {
     if(!valid(p,850,1100)) return;
     if(count && now-data[(next+287)%288].time>1800000u) { next=0; count=0; }
-    data[next]={now,p}; next=(next+1)%288; if(count<288) ++count;
+    data[next]={now,p,t,rh}; next=(next+1)%288; if(count<288) ++count;
   }
-  float trend(uint32_t now) const {
+  float trend(uint32_t now, unsigned field=0, uint32_t window=10800000u) const {
     // Regression over the last three hours; require full span and 80% coverage.
     double sx=0,sy=0,sxx=0,sxy=0; unsigned n=0; uint32_t oldest=0;
     for(unsigned i=0;i<count;++i) {
       auto s=data[i]; uint32_t age=now-s.time;
-      if(age>11100000u) continue;
+      if(age>window+300000u) continue;
+      float value=field==1?s.t:field==2?s.rh:s.p;
+      if(!std::isfinite(value)) continue;
       if(age>oldest) oldest=age;
-      double x=-double(age)/3600000.0, y=s.p-1000.0;
+      double x=-double(age)/3600000.0, y=value-(field==0?1000.0:0.0);
       sx+=x; sy+=y; sxx+=x*x; sxy+=x*y; ++n;
     }
     double d=n*sxx-sx*sx;
-    if(n<29 || oldest<10800000u || d<=0) return NAN;
-    return float(3*(n*sxy-sx*sy)/d);
+    if(n<(window/300000u+1)*0.8f || oldest<window || d<=0) return NAN;
+    return float((window/3600000.0)*(n*sxy-sx*sy)/d);
   }
 };
 // Zambretti-style pressure equations, 16-sector wind correction.
