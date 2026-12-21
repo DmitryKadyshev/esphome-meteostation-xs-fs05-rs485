@@ -1,0 +1,23 @@
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [weather_forecast]
+
+weather_forecast:
+  pressure: atmospheric_pressure
+  temperature: outdoor_temperature
+  humidity: outdoor_humidity
+  altitude: ${station_altitude}
+  pressure_offset: ${station_pressure_offset}
+  pressure_is_sea_level: ${station_pressure_is_sea_level}
+  trend:
+    name: "Pressure Change 3h"
+  sea_level_pressure:
+    name: "Sea Level Pressure"
+  dew_point:
+    name: "Dew Point"
+  outlook:
+    name: "Local Weather Outlook"
+  status:
+    name: "Forecast Status"
