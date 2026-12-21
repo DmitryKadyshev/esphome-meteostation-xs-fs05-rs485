@@ -33,7 +33,7 @@ struct History {
       sx+=x; sy+=y; sxx+=x*x; sxy+=x*y; ++n;
     }
     double d=n*sxx-sx*sx;
-    if(n<(window/300000u+1)*0.8f || oldest<window || d<=0) return NAN;
+    if(n<(window/300000u+1)*0.8f || oldest+15000u<window || d<=0) return NAN;
     return float((window/3600000.0)*(n*sxy-sx*sy)/d);
   }
 };
