@@ -1,0 +1,69 @@
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [weather_forecast]
+
+weather_forecast:
+  wind_speed: wind_speed
+  wind_direction: wind_direction
+  southern_hemisphere: false
+  # Optional: clock: station_clock (configure an ESPHome time source)
+  observation:
+    name: "Forecast Observation"
+    entity_category: diagnostic
+  code:
+    name: "Zambretti Code"
+  pressure: atmospheric_pressure
+  temperature: outdoor_temperature
+  humidity: outdoor_humidity
+  altitude: ${station_altitude}
+  pressure_offset: ${station_pressure_offset}
+  pressure_is_sea_level: ${station_pressure_is_sea_level}
+  trend:
+    name: "Pressure Change 3h"
+  sea_level_pressure:
+    name: "Sea Level Pressure"
+  dew_point:
+    name: "Dew Point"
+  outlook:
+    name: "Local Weather Outlook"
+  status:
+    name: "Forecast Status"
+
+  fog_risk:
+    name: "Fog Risk"
+  frost_risk:
+    name: "Frost Risk"
+  rain_risk:
+    name: "Rain Risk"
+  coverage:
+    name: "Pressure Sample Coverage"
+    entity_category: diagnostic
+
+  temperature_trend:
+    name: "Temperature Change 3h"
+  humidity_trend:
+    name: "Humidity Change 3h"
+  pressure_trend_1h:
+    name: "Pressure Change 1h"
+  pressure_trend_12h:
+    name: "Pressure Change 12h"
+
+debug:
+  update_interval: 60s
+
+sensor:
+  - platform: debug
+    free:
+      name: "Forecast Free Heap"
+      entity_category: diagnostic
+    block:
+      name: "Forecast Largest Free Block"
+      entity_category: diagnostic
+
+# Keep collecting even when HA or Wi-Fi is unavailable.
+api:
+  reboot_timeout: 0s
+wifi:
+  reboot_timeout: 0s

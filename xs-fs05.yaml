@@ -6,6 +6,12 @@ substitutions:
   rx_pin: D2 # RO
   flow_control_pin: D4 # Объединённые DE и RE
   update_interval: 1s
+  station_altitude: '0'
+  station_pressure_offset: '0'
+  station_pressure_is_sea_level: 'false'
+
+# packages:
+#   forecast: !include packages/weather_forecast.yaml
 
 
 esphome:
@@ -15,7 +21,7 @@ esphome:
   min_version: 2025.2.0
   project:
     name: "DmitryKadyshev.esphome-meteostation-xs-fs05-rs485"
-    version: 1.0.0
+    version: 1.1.0-rc1
   platformio_options:
     build_flags: 
       - "-Wno-unused-variable"
@@ -38,6 +44,7 @@ ota:
   
 
 wifi:
+  reboot_timeout: 0s
   ssid: !secret wifi_ssid
   password: !secret wifi_password
 
@@ -78,11 +85,12 @@ modbus_controller:
   - id: xs_fs05
     modbus_id: modbus1
     address: 0x01          # адрес датчика (по документации)
-    update_interval: ${update_interval}   # опрос каждые 60 секунд
+    update_interval: ${update_interval}   # интервал опроса из substitutions
 
 # Сенсоры
 sensor:
   - platform: modbus_controller
+    id: wind_speed
     name: "Wind Speed"
     unit_of_measurement: "m/s"
     icon: "mdi:weather-windy"
@@ -95,6 +103,7 @@ sensor:
       - multiply: 0.1
 
   - platform: modbus_controller
+    id: wind_direction
     name: "Wind Direction"
     unit_of_measurement: "°"
     icon: "mdi:compass"
@@ -105,6 +114,7 @@ sensor:
     accuracy_decimals: 0
 
   - platform: modbus_controller
+    id: outdoor_temperature
     name: "Temperature"
     unit_of_measurement: "°C"
     icon: "mdi:thermometer"
@@ -117,6 +127,7 @@ sensor:
       - multiply: 0.1
 
   - platform: modbus_controller
+    id: outdoor_humidity
     name: "Humidity"
     unit_of_measurement: "%"
     icon: "mdi:water-percent"
@@ -129,6 +140,7 @@ sensor:
       - multiply: 0.1
 
   - platform: modbus_controller
+    id: atmospheric_pressure
     name: "Pressure"
     unit_of_measurement: "hPa"
     icon: "mdi:gauge"
