@@ -21,7 +21,7 @@ esphome:
   min_version: 2025.2.0
   project:
     name: "DmitryKadyshev.esphome-meteostation-xs-fs05-rs485"
-    version: 1.1.0
+    version: 1.1.0-rc1
   platformio_options:
     build_flags: 
       - "-Wno-unused-variable"
@@ -32,7 +32,6 @@ esp8266:
 
 # Enable Home Assistant API
 api:
-  reboot_timeout: 0s
   encryption:
     key: !secret key
 
