@@ -1,0 +1,19 @@
+# Install as a Home Assistant package. Verify entity IDs in your installation.
+# Current condition is deliberately unknown: XS-FS05 has no rain/cloud sensor.
+weather:
+  - platform: template
+    name: XS-FS05 Local Weather
+    unique_id: xs_fs05_local_weather
+    condition_template: "{{ 'unknown' }}"
+    temperature_template: "{{ states('sensor.xs_fs05_temperature') | float(none) }}"
+    temperature_unit: "°C"
+    humidity_template: "{{ states('sensor.xs_fs05_humidity') | float(none) }}"
+    pressure_template: "{{ states('sensor.xs_fs05_sea_level_pressure') | float(none) }}"
+    pressure_unit: hPa
+    wind_speed_template: "{{ states('sensor.xs_fs05_wind_speed') | float(none) }}"
+    wind_speed_unit: m/s
+    wind_bearing_template: "{{ states('sensor.xs_fs05_wind_direction') | float(none) }}"
+    availability_template: >
+      {{ has_value('sensor.xs_fs05_temperature')
+         and has_value('sensor.xs_fs05_humidity')
+         and has_value('sensor.xs_fs05_sea_level_pressure') }}
