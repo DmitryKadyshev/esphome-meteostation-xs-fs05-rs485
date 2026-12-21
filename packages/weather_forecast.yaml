@@ -27,3 +27,25 @@ weather_forecast:
     name: "Local Weather Outlook"
   status:
     name: "Forecast Status"
+
+  fog_risk:
+    name: "Fog Risk"
+  frost_risk:
+    name: "Frost Risk"
+  rain_risk:
+    name: "Rain Risk"
+  coverage:
+    name: "Pressure Sample Coverage"
+    entity_category: diagnostic
+
+debug:
+  update_interval: 60s
+
+sensor:
+  - platform: debug
+    free:
+      name: "Forecast Free Heap"
+      entity_category: diagnostic
+    block:
+      name: "Forecast Largest Free Block"
+      entity_category: diagnostic
