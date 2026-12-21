@@ -9,6 +9,9 @@ weather_forecast:
   wind_direction: wind_direction
   southern_hemisphere: false
   # Optional: clock: station_clock (configure an ESPHome time source)
+  observation:
+    name: "Forecast Observation"
+    entity_category: diagnostic
   code:
     name: "Zambretti Code"
   pressure: atmospheric_pressure
