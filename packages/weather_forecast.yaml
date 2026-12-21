@@ -38,6 +38,15 @@ weather_forecast:
     name: "Pressure Sample Coverage"
     entity_category: diagnostic
 
+  temperature_trend:
+    name: "Temperature Change 3h"
+  humidity_trend:
+    name: "Humidity Change 3h"
+  pressure_trend_1h:
+    name: "Pressure Change 1h"
+  pressure_trend_12h:
+    name: "Pressure Change 12h"
+
 debug:
   update_interval: 60s
 
