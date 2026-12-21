@@ -5,6 +5,7 @@
 #include "esphome/components/text_sensor/text_sensor.h"
 #include "forecast_math.h"
 #include <algorithm>
+#include <cstdio>
 #include "esphome/components/time/real_time_clock.h"
 namespace esphome { namespace weather_forecast {
 class Forecast : public PollingComponent {
@@ -17,6 +18,7 @@ class Forecast : public PollingComponent {
   void set_frost_risk(text_sensor::TextSensor *s){frost_=s;}
   void set_rain_risk(text_sensor::TextSensor *s){rain_=s;}
   void set_coverage(sensor::Sensor *s){coverage_=s;}
+  void set_observation(text_sensor::TextSensor *s){observation_=s;}
   void set_wind_speed(sensor::Sensor *s){ws_=s;}
   void set_wind_direction(sensor::Sensor *s){wd_=s;}
   void set_clock(time::RealTimeClock *s){clock_=s;}
@@ -79,6 +81,12 @@ class Forecast : public PollingComponent {
     if(frost_) frost_->publish_state(frost_risk(t,dp));
     if(rain_) rain_->publish_state(rain_risk(p,d,rh));
     char c=zambretti(p,d,direction,month,southern_);
+    if(observation_){
+      char buf[160];
+      std::snprintf(buf,sizeof(buf),"%lu,%.4f,%.4f,%.4f,%.4f,%d,%c,%s",
+        static_cast<unsigned long>(now/1000),p,tm,hm,direction,month,c,rain_risk(p,d,rh));
+      observation_->publish_state(buf);
+    }
     code_->publish_state(std::string(1,c));
     out_->publish_state(outlook(c));
     status_->publish_state(!std::isfinite(d) ? "Collecting" : (tv_ && hv_ ? "Ready":"Degraded"));
@@ -88,6 +96,7 @@ class Forecast : public PollingComponent {
     if(status_->state=="Unavailable") return;
     status_->publish_state("Unavailable"); out_->publish_state("Unknown");
     code_->publish_state("?");
+    if(observation_)observation_->publish_state("Unavailable");
     if(temp_trend_)temp_trend_->publish_state(NAN);
     if(hum_trend_)hum_trend_->publish_state(NAN);
     if(p1_)p1_->publish_state(NAN);
@@ -110,6 +119,7 @@ class Forecast : public PollingComponent {
   sensor::Sensor *temp_trend_{},*hum_trend_{},*p1_{},*p12_{};
   float tsum_=0,hsum_=0;
   unsigned tn_=0,hn_=0;
+  text_sensor::TextSensor *observation_{};
   History history_;
   uint32_t pt_=0,tt_=0,ht_=0;
   bool pv_=false,tv_=false,hv_=false,corrected_=false;
