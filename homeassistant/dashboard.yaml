@@ -1,0 +1,22 @@
+type: vertical-stack
+cards:
+  - type: entities
+    title: XS-FS05 — Local forecast
+    entities:
+      - sensor.xs_fs05_local_weather_outlook
+      - sensor.xs_fs05_zambretti_code
+      - sensor.xs_fs05_forecast_status
+      - sensor.xs_fs05_fog_risk
+      - sensor.xs_fs05_frost_risk
+      - sensor.xs_fs05_rain_risk
+      - sensor.xs_fs05_pressure_change_1h
+      - sensor.xs_fs05_pressure_change_3h
+      - sensor.xs_fs05_pressure_change_12h
+      - sensor.xs_fs05_temperature_change_3h
+      - sensor.xs_fs05_humidity_change_3h
+  - type: history-graph
+    hours_to_show: 24
+    entities:
+      - sensor.xs_fs05_sea_level_pressure
+      - sensor.xs_fs05_temperature
+      - sensor.xs_fs05_humidity
