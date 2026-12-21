@@ -5,6 +5,12 @@ external_components:
     components: [weather_forecast]
 
 weather_forecast:
+  wind_speed: wind_speed
+  wind_direction: wind_direction
+  southern_hemisphere: false
+  # Optional: clock: station_clock (configure an ESPHome time source)
+  code:
+    name: "Zambretti Code"
   pressure: atmospheric_pressure
   temperature: outdoor_temperature
   humidity: outdoor_humidity
