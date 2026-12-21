@@ -1,0 +1,13 @@
+# Optional package: preserves the 1.1.0-rc1 forecast behavior.
+# Generated local profiles can override these defaults.
+weather_forecast:
+  regional_profile:
+    pressure_min: 950
+    pressure_max: 1050
+    rising_threshold: 1.5
+    falling_threshold: 1.5
+    wind_weight: 1
+    season_weight: 1
+    rain_pressure: 1005
+    rain_falling_threshold: 1.5
+    rain_humidity: 80

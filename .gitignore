@@ -1,0 +1,6 @@
+secrets.yaml
+.esphome/
+__pycache__/
+*.pyc
+calibration-data/
+profiles/local/

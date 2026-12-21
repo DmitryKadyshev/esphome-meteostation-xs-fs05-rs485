@@ -23,6 +23,14 @@ class Forecast : public PollingComponent {
   void set_wind_direction(sensor::Sensor *s){wd_=s;}
   void set_clock(time::RealTimeClock *s){clock_=s;}
   void set_southern_hemisphere(bool v){southern_=v;}
+  void set_regional_profile(float pmin,float pmax,float rising,float falling,float wind,float season,
+                            float rain_pressure,float rain_falling,float rain_humidity){
+    profile_.pressure_min=pmin; profile_.pressure_max=pmax;
+    profile_.rising_threshold=rising; profile_.falling_threshold=falling;
+    profile_.wind_weight=wind; profile_.season_weight=season;
+    profile_.rain_pressure=rain_pressure; profile_.rain_falling_threshold=rain_falling;
+    profile_.rain_humidity=rain_humidity;
+  }
   void set_code(text_sensor::TextSensor *s){code_=s;}
   void set_pressure(sensor::Sensor *s){p_=s;}
   void set_temperature(sensor::Sensor *s){t_=s;}
@@ -89,12 +97,12 @@ class Forecast : public PollingComponent {
     dew_->publish_state(dp);
     if(fog_) fog_->publish_state(fog_risk(t,rh,ws));
     if(frost_) frost_->publish_state(frost_risk(t,dp));
-    if(rain_) rain_->publish_state(rain_risk(p,d,hm));
-    char c=zambretti(p,d,direction,month,southern_);
+    if(rain_) rain_->publish_state(rain_risk(p,d,hm,profile_));
+    char c=zambretti(p,d,direction,month,southern_,profile_);
     if(observation_){
       char buf[160];
       std::snprintf(buf,sizeof(buf),"%lu,%.4f,%.4f,%.4f,%.4f,%d,%c,%s",
-        static_cast<unsigned long>(now/1000),p,tm,hm,direction,month,c,rain_risk(p,d,hm));
+        static_cast<unsigned long>(now/1000),p,tm,hm,direction,month,c,rain_risk(p,d,hm,profile_));
       observation_->publish_state(buf);
     }
     code_->publish_state(std::string(1,c));
@@ -131,6 +139,7 @@ class Forecast : public PollingComponent {
   unsigned tn_=0,hn_=0;
   text_sensor::TextSensor *observation_{};
   History history_;
+  RegionalProfile profile_;
   uint32_t pt_=0,tt_=0,ht_=0;
   bool pv_=false,tv_=false,hv_=false,corrected_=false;
   float alt_=0,offset_=0,sum_=0;
