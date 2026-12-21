@@ -19,8 +19,3 @@ jobs:
           sed -i 's/^# packages:/packages:/;s/^#   forecast:/  forecast:/' xs-fs05.yaml
           esphome config xs-fs05.yaml
           esphome compile xs-fs05.yaml
-      - uses: actions/upload-artifact@v4
-        with:
-          name: xs-fs05-forecast-firmware
-          path: .esphome/build/xs-fs05-weather/.pioenvs/xs-fs05-weather/firmware.bin
-          if-no-files-found: error
