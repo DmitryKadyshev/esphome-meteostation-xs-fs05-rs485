@@ -24,6 +24,7 @@ CONFIG_SCHEMA = cv.Schema({
     cv.Optional("humidity_trend"): sensor.sensor_schema(unit_of_measurement="%", accuracy_decimals=1),
     cv.Optional("pressure_trend_1h"): sensor.sensor_schema(unit_of_measurement="hPa", accuracy_decimals=1),
     cv.Optional("pressure_trend_12h"): sensor.sensor_schema(unit_of_measurement="hPa", accuracy_decimals=1),
+    cv.Optional("observation"): text_sensor.text_sensor_schema(),
     cv.Required("code"): text_sensor.text_sensor_schema(),
     cv.Required("pressure"): cv.use_id(sensor.Sensor),
     cv.Required("temperature"): cv.use_id(sensor.Sensor),
@@ -55,6 +56,8 @@ async def to_code(config):
     for key in ("fog_risk", "frost_risk", "rain_risk"):
         if key in config:
             cg.add(getattr(var, "set_" + key)(await text_sensor.new_text_sensor(config[key])))
+    if "observation" in config:
+        cg.add(var.set_observation(await text_sensor.new_text_sensor(config["observation"])))
     if "clock" in config:
         cg.add(var.set_clock(await cg.get_variable(config["clock"])))
     for key in ("outlook", "status", "code"):
