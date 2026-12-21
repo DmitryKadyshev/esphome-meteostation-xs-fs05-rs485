@@ -1,0 +1,7 @@
+# Append this entry to the existing list of Pixoo pages for rotation mode.
+- page_type: components
+  components:
+    - type: image
+      image_path: /config/www/pixoo/weather.png
+      position: [0, 0]
+      resample_mode: nearest
