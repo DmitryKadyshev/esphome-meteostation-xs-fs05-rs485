@@ -33,14 +33,40 @@ struct History {
     return float(3*(n*sxy-sx*sy)/d);
   }
 };
-// Conservative pressure-only heuristic, not the full seasonal Zambretti model.
-inline const char *outlook(float p,float delta) {
-  if(!std::isfinite(delta)) return "Unknown";
-  if(delta<=-4 || (p<1000 && delta<-1.5f)) return "Unsettled, deterioration likely";
-  if(delta<-1.5f) return "Deteriorating";
-  if(delta>1.5f) return "Improving";
-  if(p>=1020) return "Generally settled";
-  if(p<1005) return "Unsettled";
-  return "Little change";
+// Zambretti-style pressure equations, 16-sector wind correction.
+// Unknown wind and season are neutral. Southern hemisphere rotates wind.
+struct WindMean {
+  float x=0,y=0; unsigned n=0;
+  void add(float degrees,float speed) {
+    if(!valid(degrees,0,360)||!valid(speed,0.5f,100)) return;
+    float a=degrees*0.01745329252f; x+=std::cos(a); y+=std::sin(a); ++n;
+  }
+  float direction() const {
+    if(n<30 || std::sqrt(x*x+y*y)<0.3f*n) return NAN;
+    float a=std::atan2(y,x)*57.2957795f; return a<0?a+360:a;
+  }
+};
+inline char zambretti(float p,float delta,float wind=NAN,int month=0,bool southern=false) {
+  if(!valid(p,850,1100)||!std::isfinite(delta)) return '?';
+  if(valid(wind,0,360)){
+    const float offsets[]={5.2f,4.2f,3.2f,1.05f,-1.05f,-2.1f,-3.15f,-4.2f,-5.2f,-4.2f,-3.15f,-2.1f,-1.05f,1.05f,2.1f,4.2f};
+    unsigned sector=unsigned(wind/22.5f+0.5f)%16;
+    p+=offsets[(sector+(southern?8:0))%16];
+  }
+  bool warm=month>=1 && month<=12 && ((month>=4 && month<=9)!=southern);
+  const char *table; float z; int max;
+  if(delta>=1.5f){ if(warm)p+=3.2f; z=0.1740f*(1031.40f-p); table="ABBCFGIJLMMQTY"; max=13; }
+  else if(delta<=-1.5f){ if(warm)p-=3.2f; z=0.1553f*(1029.95f-p); table="BDHORUVXXZ"; max=9; }
+  else { z=0.2314f*(1030.81f-p); table="ABBBEKNNPPSWWXXXZZ"; max=17; }
+  int i=int(std::round(z)); if(i<0)i=0; if(i>max)i=max;
+  return table[i];
+}
+inline const char *outlook(char code){
+  if(code=='?')return "Unknown";
+  if(code<='C')return "Fair or improving";
+  if(code<='G')return "Mostly fair";
+  if(code<='M')return "Variable, showers possible";
+  if(code<='S')return "Unsettled, precipitation possible";
+  return "Very unsettled";
 }
 }}
