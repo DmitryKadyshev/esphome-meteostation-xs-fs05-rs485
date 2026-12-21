@@ -20,6 +20,10 @@ CONFIG_SCHEMA = cv.Schema({
     cv.Optional("frost_risk"): text_sensor.text_sensor_schema(),
     cv.Optional("rain_risk"): text_sensor.text_sensor_schema(),
     cv.Optional("coverage"): sensor.sensor_schema(unit_of_measurement="%", accuracy_decimals=0),
+    cv.Optional("temperature_trend"): sensor.sensor_schema(unit_of_measurement="°C", accuracy_decimals=1),
+    cv.Optional("humidity_trend"): sensor.sensor_schema(unit_of_measurement="%", accuracy_decimals=1),
+    cv.Optional("pressure_trend_1h"): sensor.sensor_schema(unit_of_measurement="hPa", accuracy_decimals=1),
+    cv.Optional("pressure_trend_12h"): sensor.sensor_schema(unit_of_measurement="hPa", accuracy_decimals=1),
     cv.Required("code"): text_sensor.text_sensor_schema(),
     cv.Required("pressure"): cv.use_id(sensor.Sensor),
     cv.Required("temperature"): cv.use_id(sensor.Sensor),
@@ -43,6 +47,9 @@ async def to_code(config):
         cg.add(getattr(var, "set_" + key)(config[key]))
     for key in ("trend", "sea_level_pressure", "dew_point"):
         cg.add(getattr(var, "set_" + key)(await sensor.new_sensor(config[key])))
+    for key in ("temperature_trend", "humidity_trend", "pressure_trend_1h", "pressure_trend_12h"):
+        if key in config:
+            cg.add(getattr(var, "set_" + key)(await sensor.new_sensor(config[key])))
     if "coverage" in config:
         cg.add(var.set_coverage(await sensor.new_sensor(config["coverage"])))
     for key in ("fog_risk", "frost_risk", "rain_risk"):
