@@ -4,10 +4,15 @@
 #include "esphome/components/sensor/sensor.h"
 #include "esphome/components/text_sensor/text_sensor.h"
 #include "forecast_math.h"
+#include <algorithm>
 #include "esphome/components/time/real_time_clock.h"
 namespace esphome { namespace weather_forecast {
 class Forecast : public PollingComponent {
  public:
+  void set_fog_risk(text_sensor::TextSensor *s){fog_=s;}
+  void set_frost_risk(text_sensor::TextSensor *s){frost_=s;}
+  void set_rain_risk(text_sensor::TextSensor *s){rain_=s;}
+  void set_coverage(sensor::Sensor *s){coverage_=s;}
   void set_wind_speed(sensor::Sensor *s){ws_=s;}
   void set_wind_direction(sensor::Sensor *s){wd_=s;}
   void set_clock(time::RealTimeClock *s){clock_=s;}
@@ -44,6 +49,7 @@ class Forecast : public PollingComponent {
     uint32_t now=millis();
     float mean=n_ ? sum_/n_ : NAN;
     unsigned n=n_; sum_=0; n_=0;
+    if(coverage_) coverage_->publish_state(std::min(100.0f,n/3.0f));
     float direction=wind_.direction(); wind_=WindMean{};
     int month=0;
     if(clock_){auto stamp=clock_->now(); if(stamp.is_valid())month=stamp.month;}
@@ -52,7 +58,14 @@ class Forecast : public PollingComponent {
     if(!valid(p,850,1100)){ invalidate(); return; }
     history_.add(now,p); sea_->publish_state(p);
     float d=history_.trend(now); trend_->publish_state(d);
-    dew_->publish_state(tv_ && hv_ && now-tt_<=30000 && now-ht_<=30000 ? dew(t_->state,h_->state):NAN);
+    float t=tv_ && now-tt_<=30000 ? t_->state:NAN;
+    float rh=hv_ && now-ht_<=30000 ? h_->state:NAN;
+    float ws=wv_ && now-wt_<=30000 ? ws_->state:NAN;
+    float dp=dew(t,rh);
+    dew_->publish_state(dp);
+    if(fog_) fog_->publish_state(fog_risk(t,rh,ws));
+    if(frost_) frost_->publish_state(frost_risk(t,dp));
+    if(rain_) rain_->publish_state(rain_risk(p,d,rh));
     char c=zambretti(p,d,direction,month,southern_);
     code_->publish_state(std::string(1,c));
     out_->publish_state(outlook(c));
@@ -63,6 +76,9 @@ class Forecast : public PollingComponent {
     if(status_->state=="Unavailable") return;
     status_->publish_state("Unavailable"); out_->publish_state("Unknown");
     code_->publish_state("?");
+    if(fog_) fog_->publish_state("Unknown");
+    if(frost_) frost_->publish_state("Unknown");
+    if(rain_) rain_->publish_state("Unknown");
     trend_->publish_state(NAN); sea_->publish_state(NAN); dew_->publish_state(NAN);
   }
   sensor::Sensor *p_{},*t_{},*h_{},*trend_{},*sea_{},*dew_{};
@@ -73,6 +89,8 @@ class Forecast : public PollingComponent {
   WindMean wind_;
   uint32_t wt_=0,dt_=0;
   bool wv_=false,dv_=false,southern_=false;
+  text_sensor::TextSensor *fog_{},*frost_{},*rain_{};
+  sensor::Sensor *coverage_{};
   History history_;
   uint32_t pt_=0,tt_=0,ht_=0;
   bool pv_=false,tv_=false,hv_=false,corrected_=false;
