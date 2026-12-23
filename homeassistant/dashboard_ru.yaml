@@ -1,0 +1,37 @@
+type: vertical-stack
+cards:
+  - type: entities
+    title: XS-FS05 — Локальный прогноз
+    entities:
+      - entity: sensor.xs_fs05_local_weather_outlook_ru
+        name: Прогноз погоды
+      - entity: sensor.xs_fs05_zambretti_code
+        name: Код Zambretti
+      - entity: sensor.xs_fs05_forecast_status_ru
+        name: Статус прогноза
+      - entity: sensor.xs_fs05_fog_risk_ru
+        name: Риск тумана
+      - entity: sensor.xs_fs05_frost_risk_ru
+        name: Риск заморозков
+      - entity: sensor.xs_fs05_rain_risk_ru
+        name: Риск осадков
+      - entity: sensor.xs_fs05_pressure_change_1h
+        name: Изменение давления (1 ч)
+      - entity: sensor.xs_fs05_pressure_change_3h
+        name: Изменение давления (3 ч)
+      - entity: sensor.xs_fs05_pressure_change_12h
+        name: Изменение давления (12 ч)
+      - entity: sensor.xs_fs05_temperature_change_3h
+        name: Изменение температуры (3 ч)
+      - entity: sensor.xs_fs05_humidity_change_3h
+        name: Изменение влажности (3 ч)
+  - type: history-graph
+    title: Измерения за сутки
+    hours_to_show: 24
+    entities:
+      - entity: sensor.xs_fs05_sea_level_pressure
+        name: Давление на уровне моря
+      - entity: sensor.xs_fs05_temperature
+        name: Температура
+      - entity: sensor.xs_fs05_humidity
+        name: Влажность

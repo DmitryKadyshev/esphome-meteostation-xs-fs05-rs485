@@ -1,0 +1,72 @@
+# Optional Russian presentation layer. Raw ESPHome sensors are unchanged.
+# HA 2025.9+ (default_entity_id). Check source entity IDs in your installation.
+template:
+  - sensor:
+      - name: "XS-FS05 — Прогноз погоды"
+        unique_id: xs_fs05_local_weather_outlook_ru
+        default_entity_id: sensor.xs_fs05_local_weather_outlook_ru
+        icon: mdi:weather-partly-cloudy
+        availability: "{{ has_value('sensor.xs_fs05_local_weather_outlook') }}"
+        state: >-
+          {%- set labels = {
+            'Fair or improving': 'Хорошая погода или её улучшение',
+            'Mostly fair': 'Преимущественно хорошая погода',
+            'Variable, showers possible': 'Переменчивая погода, возможны ливни',
+            'Unsettled, precipitation possible': 'Неустойчивая погода, возможны осадки',
+            'Very unsettled': 'Очень неустойчивая погода',
+            'Unknown': 'Недостаточно данных'
+          } -%}
+          {{ labels.get(states('sensor.xs_fs05_local_weather_outlook'), 'Неизвестное состояние') }}
+      - name: "XS-FS05 — Статус прогноза"
+        unique_id: xs_fs05_forecast_status_ru
+        default_entity_id: sensor.xs_fs05_forecast_status_ru
+        icon: mdi:chart-timeline-variant
+        availability: "{{ has_value('sensor.xs_fs05_forecast_status') }}"
+        state: >-
+          {%- set labels = {
+            'Collecting': 'Накопление данных',
+            'Ready': 'Готов',
+            'Degraded': 'Ограниченный прогноз',
+            'Unavailable': 'Нет данных датчика',
+            'Unknown': 'Неизвестно'
+          } -%}
+          {{ labels.get(states('sensor.xs_fs05_forecast_status'), 'Неизвестное состояние') }}
+      - name: "XS-FS05 — Риск тумана"
+        unique_id: xs_fs05_fog_risk_ru
+        default_entity_id: sensor.xs_fs05_fog_risk_ru
+        icon: mdi:weather-fog
+        availability: "{{ has_value('sensor.xs_fs05_fog_risk') }}"
+        state: >-
+          {%- set labels = {
+            'Low': 'Низкий',
+            'Medium': 'Средний',
+            'High': 'Высокий',
+            'Unknown': 'Недостаточно данных'
+          } -%}
+          {{ labels.get(states('sensor.xs_fs05_fog_risk'), 'Неизвестное состояние') }}
+      - name: "XS-FS05 — Риск заморозков"
+        unique_id: xs_fs05_frost_risk_ru
+        default_entity_id: sensor.xs_fs05_frost_risk_ru
+        icon: mdi:snowflake-alert
+        availability: "{{ has_value('sensor.xs_fs05_frost_risk') }}"
+        state: >-
+          {%- set labels = {
+            'Low': 'Низкий',
+            'Medium': 'Средний',
+            'High': 'Высокий',
+            'Unknown': 'Недостаточно данных'
+          } -%}
+          {{ labels.get(states('sensor.xs_fs05_frost_risk'), 'Неизвестное состояние') }}
+      - name: "XS-FS05 — Риск осадков"
+        unique_id: xs_fs05_rain_risk_ru
+        default_entity_id: sensor.xs_fs05_rain_risk_ru
+        icon: mdi:weather-rainy
+        availability: "{{ has_value('sensor.xs_fs05_rain_risk') }}"
+        state: >-
+          {%- set labels = {
+            'Low': 'Низкий',
+            'Medium': 'Средний',
+            'High': 'Высокий',
+            'Unknown': 'Недостаточно данных'
+          } -%}
+          {{ labels.get(states('sensor.xs_fs05_rain_risk'), 'Неизвестное состояние') }}
